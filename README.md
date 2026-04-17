@@ -1,27 +1,85 @@
-# Contacts REST API
+# Contacts REST API 📇
 
-FastAPI + SQLAlchemy + PostgreSQL: CRUD для контактів, пошук (query).
+Повноцінний RESTful API застосунок для управління контактами, побудований за сучасними стандартами та найкращими практиками на Python. 
 
-## Запуск
+Цей проєкт включає систему автентифікації на базі JWT-токенів, кешування через Redis, управління ролями доступу (RBAC), роботу з базою даних через पाтерн Repository, автоматичні email-відправлення, а також детальне покриття тестами та документацією.
 
-1. Створіть базу в PostgreSQL.
-2. Скопіюйте `.env.example` у `.env` і задайте `DATABASE_URL`.
-3. Встановіть залежності та запустіть сервер:
+## 🚀 Основні можливості (Features)
+- **Управління контактами (CRUD):** Створення, читання, оновлення та видалення контактів з підтримкою пагінації та пошуку. Швидке отримання найближчих днів народжень.
+- **Автентифікація та Безпека:** Логін та реєстрація за допомогою JWT токенів з реалізацією механізму пари `access_token` та `refresh_token`. Паролі шифруються через `bcrypt`.
+- **Скидання пароля та підтвердження:** Асинхронна відправка електронних листів для верифікації акаунту та відновлення пароля.
+- **Рольова модель (RBAC):** Розділення прав (Enum). Зміна аватара користувача доступна тільки для адміністраторів (роль `Admin`).
+- **Кешування (Redis):** Кешування сесій поточного юзера з використанням глобального пулу підключень для швидкої та оптимізованої роботи.
+- **Хмарне сховище (Cloudinary):** Ультра-сучасне управління завантаженими медіа (генерація та постійне зберігання аватарів).
 
+## 🛠 Технологічний стек
+- **Мова програмування:** Python 3.9+
+- **Веб-фреймворк:** FastAPI
+- **База Даних:** PostgreSQL
+- **ORM:** SQLAlchemy (версія 2.0.x)
+- **Міграції:** Alembic / Native FastAPI (метадані)
+- **Кешування / Rate Limiting:** Redis + fastapi-limiter
+- **Тестування:** `pytest`, `pytest-cov`, `TestClient`
+- **Документація:** Swagger UI, Sphinx
+
+## ⚙️ Встановлення та Запуск
+
+1. Склонуйте репозиторій:
+   ```bash
+   git clone https://github.com/1neyzer1/UMT-pythonweb-hw-13.git
+   cd UMT-pythonweb-hw-final
+   ```
+
+2. Створіть та заповніть конфігураційний файл:
+   Скопіюйте зразок `.env.example` у новий файл `.env` і задайте там доступи до вашої PostgreSQL бази, секретний ключ JWT (`secret_key`), дані для підключення до Redis (за замовчуванням `localhost:6379`), Cloudinary (для аватарів) і поштовий SMTP-сервер.
+
+3. Встановіть віртуальне середовище та залежності:
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   # Або для Windows: venv\Scripts\activate
+   
+   pip install -r requirements.txt
+   ```
+
+4. Запустіть сервер:
+   Додаток автоматично створить необхідні таблиці в PostgreSQL під час старту.
+   ```bash
+   uvicorn app.main:app --reload
+   ```
+
+## 📚 API Документація
+FastAPI автоматично генерує інтерактивну документацію в стилі OpenAPI:
+- Swagger UI: [http://localhost:8000/docs](http://localhost:8000/docs)
+- ReDoc: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+
+## 📖 Sphinx Документація (Код)
+Для генерації формальної HTML-документації для всіх модулів:
 ```bash
-python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+cd docs
+make html # (або .bat аналог на Windows)
 ```
+*> Результат буде доступний у `_build/html/index.html`*
 
-Документація OpenAPI: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+## 🧪 Тестування (Unit та Інтеграційні)
+Щоб запустити систему автоматичних тестів з відстеженням покриття коду (`coverage` >= 75%):
+```bash
+python -m pytest --cov=app tests/
+```
+*> Увага: При запуску тестів застосовується імітована in-memory SQLite база даних та заглушка (Mock) для Redis.*
 
-## Ендпоінти
+## 🛣 Основні Ендпоінти
 
-- `POST /contacts` — створити контакт
-- `GET /contacts` — список (опційно: `first_name`, `last_name`, `email`, `skip`, `limit`)
-- `GET /contacts/{id}` — один контакт
-- `PATCH /contacts/{id}` — оновити
-- `DELETE /contacts/{id}` — видалити
-- `GET /contacts/birthdays/upcoming` — дні народження у найближчі 7 днів
+### 👤 Користувачі та Auth
+- `POST /api/auth/signup` — Реєстрація (відправка email підтвердження).
+- `POST /api/auth/login` — Логін (отримання Access та Refresh токенів).
+- `GET /api/auth/refresh_token` — Генерація нових токенів (передача refresh_token).
+- `POST /api/auth/forgot_password` — Відновити пароль (надсилає лінк на email).
+- `PATCH /api/users/avatar` — Змінити фотографію користувача (Потрібні адмін права).
+- `GET /api/users/me` — Переглянути профіль та статус.
+
+### 👥 Контакти
+- `GET /api/contacts` — Проглянути контакти поточного юзера.
+- `POST /api/contacts` — Створити контакт.
+- `GET /api/contacts/{id}` / `PATCH` / `DELETE` — Взаємодія з обраним контактом.
+- `GET /api/contacts/birthdays/upcoming` — Знайти іменинників на наступні 7 днів.
