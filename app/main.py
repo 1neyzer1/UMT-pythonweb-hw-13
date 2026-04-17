@@ -22,8 +22,10 @@ async def lifespan(app: FastAPI):
         encoding="utf-8",
         decode_responses=True,
     )
+    app.state.redis = r
     await FastAPILimiter.init(r)
     yield
+    await r.close()
 
 
 app = FastAPI(
@@ -35,7 +37,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["http://localhost:3000", "http://localhost:8000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -1,3 +1,5 @@
+from __future__ import annotations
+from typing import Optional
 from datetime import date
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -9,7 +11,7 @@ class ContactBase(BaseModel):
     email: EmailStr
     phone: str = Field(..., max_length=64)
     birthday: date
-    extra_data: str | None = None
+    extra_data: Optional[str] = None
 
 
 class ContactCreate(ContactBase):
@@ -17,12 +19,12 @@ class ContactCreate(ContactBase):
 
 
 class ContactUpdate(BaseModel):
-    first_name: str | None = Field(default=None, max_length=120)
-    last_name: str | None = Field(default=None, max_length=120)
+    first_name: Optional[str] = Field(default=None, max_length=120)
+    last_name: Optional[str] = Field(default=None, max_length=120)
     email: EmailStr | None = None
-    phone: str | None = Field(default=None, max_length=64)
+    phone: Optional[str] = Field(default=None, max_length=64)
     birthday: date | None = None
-    extra_data: str | None = None
+    extra_data: Optional[str] = None
 
 
 class ContactRead(ContactBase):

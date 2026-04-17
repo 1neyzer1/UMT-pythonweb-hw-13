@@ -1,4 +1,8 @@
+from __future__ import annotations
+from typing import Optional
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+from app.models.user import UserRole
 
 
 class UserCreate(BaseModel):
@@ -13,10 +17,12 @@ class UserRead(BaseModel):
     id: int
     username: str
     email: str
-    avatar: str | None = None
+    avatar: Optional[str] = None
     confirmed: bool
+    role: UserRole
 
 
 class TokenModel(BaseModel):
     access_token: str
+    refresh_token: str
     token_type: str = "bearer"

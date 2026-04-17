@@ -1,3 +1,5 @@
+from __future__ import annotations
+from typing import Optional
 from datetime import date
 
 from sqlalchemy import Date, ForeignKey, Integer, String, Text
@@ -15,7 +17,7 @@ class Contact(Base):
     email: Mapped[str] = mapped_column(String(255), index=True, nullable=False)
     phone: Mapped[str] = mapped_column(String(64), nullable=False)
     birthday: Mapped[date] = mapped_column(Date, nullable=False)
-    extra_data: Mapped[str | None] = mapped_column(Text, nullable=True)
+    extra_data: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
     owner_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False

@@ -30,3 +30,19 @@ async def send_email(email: EmailStr, username: str, host: str, token: str):
     )
     fm = FastMail(conf)
     await fm.send_message(message)
+
+
+async def send_reset_password_email(email: EmailStr, username: str, host: str, token: str):
+    message = MessageSchema(
+        subject="Reset your password",
+        recipients=[email],
+        body=f"""
+        <p>Hi {username},</p>
+        <p>You requested a password reset. Click the link below to reset your password:</p>
+        <p><a href="{host}api/auth/reset_password/{token}">Reset Password</a></p>
+        <p>If you did not request this, please ignore this email.</p>
+        """,
+        subtype=MessageType.html,
+    )
+    fm = FastMail(conf)
+    await fm.send_message(message)
